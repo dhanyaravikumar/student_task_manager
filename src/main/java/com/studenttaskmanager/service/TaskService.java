@@ -3,7 +3,9 @@ package com.studenttaskmanager.service;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.studenttaskmanager.entity.Task;
 import com.studenttaskmanager.repository.TaskRepository;
@@ -24,13 +26,13 @@ public class TaskService {
 		return taskRepository.findAll();
 	}
 	
-	public Optional<Task> getTaskById(Long id){
-		return taskRepository.findById(id);
+	public Task getTaskById(Long id){
+		return taskRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task Not Found"));
 	}
 	
 	public Task updateTask(Long id, Task updatedTask) {
 
-	    Task existingTask = taskRepository.findById(id).orElseThrow(() -> new RuntimeException("Task not found"));
+	    Task existingTask = taskRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found"));
 
 	    existingTask.setTaskTitle(updatedTask.getTaskTitle());
 	    existingTask.setDescription(updatedTask.getDescription());
@@ -42,13 +44,13 @@ public class TaskService {
 	}
 	
 	public Task completeTask(Long id) {
-		Task task = taskRepository.findById(id).orElseThrow(()-> new RuntimeException("Task not found"));
+		Task task = taskRepository.findById(id).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND ,"Task not found"));
 		task.setStatus("COMPLETED");
 		return taskRepository.save(task);
 	}
 	
 	public void deleteTask(Long id) {
-		Task task = taskRepository.findById(id).orElseThrow(() -> new RuntimeException("Task not found"));
+		Task task = taskRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found"));
 		taskRepository.delete(task);
 	}
 }

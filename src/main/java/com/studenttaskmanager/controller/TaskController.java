@@ -1,8 +1,9 @@
 package com.studenttaskmanager.controller;
 
 import java.util.List;
-import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -16,6 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.studenttaskmanager.entity.Task;
 import com.studenttaskmanager.service.TaskService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/tasks")
 public class TaskController {
@@ -26,8 +29,9 @@ public class TaskController {
 	}
 	
 	@PostMapping
-	public Task addTask(@RequestBody Task task) {
-		return taskService.addTask(task);
+	public ResponseEntity<Task> addTask(@Valid @RequestBody Task task) {
+		Task savedTask = taskService.addTask(task);
+		return new ResponseEntity<>(savedTask, HttpStatus.CREATED);
 	}
 	
 	@GetMapping
@@ -36,13 +40,13 @@ public class TaskController {
 	}
 	
 	@GetMapping("/{id}")
-	public Optional<Task> getTaskById(@PathVariable Long id){
+	public Task getTaskById(@PathVariable Long id){
 		return taskService.getTaskById(id);
 	}
 	
 	
 	@PutMapping("/{id}")
-	public Task updateTask(@PathVariable Long id, @RequestBody Task task) {
+	public Task updateTask(@PathVariable Long id, @Valid @RequestBody Task task) {
 		return taskService.updateTask(id, task);
 	}
 	
