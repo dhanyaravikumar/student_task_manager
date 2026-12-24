@@ -3,8 +3,13 @@ package com.studenttaskmanager.entity;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import com.studenttaskmanager.enums.Priority;
+import com.studenttaskmanager.enums.TaskStatus;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -40,12 +45,14 @@ public class Task {
 	@NotBlank(message = "Priority is required")
 	@Pattern(regexp = "HIGH|MEDIUM|LOW", message = "Priority must be HIGH, MEDIUM, LOW")
 	@Column(name = "priority", nullable = false, length = 10)
-	private String priority;
+	@Enumerated(EnumType.STRING)
+	private Priority priority;
 	
 	@NotBlank(message = "Status is required")
 	@Pattern(regexp = "PENDING|IN_PROGRESS|COMPLETED", message = "Status must be PENDING, IN_PROGRESS, COMPLETED")
 	@Column(name = "status", nullable = false, length = 20)
-	private String status;
+	@Enumerated(EnumType.STRING)
+	private TaskStatus status;
 
 	public Long getTaskId() {
 		return taskId;
@@ -79,19 +86,19 @@ public class Task {
 		this.dueDate = dueDate;
 	}
 
-	public String getPriority() {
+	public Priority getPriority() {
 		return priority;
 	}
 
-	public void setPriority(String priority) {
+	public void setPriority(Priority priority) {
 		this.priority = priority;
 	}
 
-	public String getStatus() {
+	public TaskStatus getStatus() {
 		return status;
 	}
 
-	public void setStatus(String status) {
+	public void setStatus(TaskStatus status) {
 		this.status = status;
 	}
 	

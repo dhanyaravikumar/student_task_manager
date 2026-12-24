@@ -14,7 +14,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.studenttaskmanager.dto.TaskRequest;
+import com.studenttaskmanager.dto.TaskResponse;
 import com.studenttaskmanager.entity.Task;
+import com.studenttaskmanager.enums.Priority;
+import com.studenttaskmanager.enums.TaskStatus;
+import com.studenttaskmanager.mapper.TaskMapper;
 import com.studenttaskmanager.service.TaskService;
 
 import jakarta.validation.Valid;
@@ -29,35 +34,67 @@ public class TaskController {
 	}
 	
 	@PostMapping
-	public ResponseEntity<Task> addTask(@Valid @RequestBody Task task) {
+	public ResponseEntity<TaskResponse> addTask(@Valid @RequestBody TaskRequest request) {
+		Task task = TaskMapper.toEntity(request);
 		Task savedTask = taskService.addTask(task);
-		return new ResponseEntity<>(savedTask, HttpStatus.CREATED);
+		TaskResponse response = TaskMapper.toResponse(savedTask);
+		return new ResponseEntity<>(response, HttpStatus.CREATED);
 	}
 	
 	@GetMapping
-	public List<Task> getAllTasks(){
-		return taskService.getAllTasks();
+	public List<TaskResponse> getAllTasks(){
+		List<Task> tasks = taskService.getAllTasks();
+		return tasks.stream().map(TaskMapper:: toResponse).toList();
 	}
 	
 	@GetMapping("/{id}")
-	public Task getTaskById(@PathVariable Long id){
-		return taskService.getTaskById(id);
+	public TaskResponse getTaskById(@PathVariable Long id){
+		Task task = taskService.getTaskById(id);
+		TaskResponse response = TaskMapper.toResponse(task);
+		return response;
 	}
 	
 	
 	@PutMapping("/{id}")
-	public Task updateTask(@PathVariable Long id, @Valid @RequestBody Task task) {
-		return taskService.updateTask(id, task);
+	public TaskResponse updateTask(@PathVariable Long id, @Valid @RequestBody TaskRequest request) {
+		Task task = TaskMapper.toEntity(request);
+		Task updatedTask = taskService.updateTask(id, task);
+		TaskResponse response = TaskMapper.toResponse(updatedTask);
+		return response;
 	}
 	
 	@PatchMapping("/{id}/complete")
-	public Task completeTask(@PathVariable Long id) {
-		return taskService.completeTask(id);
+	public TaskResponse completeTask(@PathVariable Long id) {
+		Task task =  taskService.completeTask(id);
+		TaskResponse response = TaskMapper.toResponse(task);
+		return response;
 	}
 	
 	@DeleteMapping("/{id}")
 	public String deleteTask(@PathVariable Long id) {
 		taskService.deleteTask(id);
 		return "Task deleted successfully";
+	}
+	
+	@GetMapping("/status/{status}")
+	public List<TaskResponse> getTasksByStatus(@PathVariable TaskStatus status){
+		List<Task> tasks = taskService.getTasksByStatus(status);
+		
+		return tasks.stream().map(TaskMapper :: toResponse).toList();
+	}
+	
+	public List<TaskResponse> getTasksByPriority(@PathVariable Priority priority){
+		List<Task> tasks = taskService.getTasksByPriority(priority);
+		return tasks.stream().map(TaskMapper::toResponse).toList();
+	}
+	
+	@GetMapping("/sort/due-date")
+	public List<TaskResponse> getTasksSortedByDueDate() {
+
+	    List<Task> tasks = taskService.getTasksSortedByDueDate();
+
+	    return tasks.stream()
+	            .map(TaskMapper::toResponse)
+	            .toList();
 	}
 }
